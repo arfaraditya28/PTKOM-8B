@@ -47,7 +47,7 @@ export default function Laporan() {
         <label className="relative min-w-[220px] flex-1">
           <span className="sr-only">Cari laporan</span>
           <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Cari nomor, judul, atau lokasi…" maxLength={200} className={`${field} mt-0 pl-9`} />
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Cari nomor, judul, atau lokasi…" maxLength={200} className={`${field.replace("mt-1.5 ", "")} pl-9`} />
         </label>
         <Dropdown ariaLabel="Filter status" value={status} onChange={v => { setStatus(v); setPage(1); }} options={statusOptions(statusLabels)} className={filterField} />
         <Dropdown ariaLabel="Filter kategori" value={category} onChange={v => { setCategory(v); setPage(1); }} className={filterField}
