@@ -10,5 +10,5 @@ export type Stat = {
 
 export type FiturLaporan = {
   label: string;
-  icon: string;
+  description: string;
 };

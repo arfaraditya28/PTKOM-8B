@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { api } from "../src/lib/http";
 import { sessionCookie, isTrustedMutation } from "../src/lib/session";
-import { csvCell } from "../app/api/reports/export/route";
+import { csvCell } from "../src/app/api/reports/export/route";
 import { createReportSchema } from "../src/lib/validators";
 
 test("cookie sesi HttpOnly, SameSite dan HTTPS Secure; logout menghapusnya", () => {

@@ -1,17 +1,23 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { prisma } from "./prisma";
-import { ApiError } from "./http";
+import { ApiError, ConfigError } from "./http";
 import type { Role } from "@prisma/client";
 import { sessionFromRequest } from "./session";
 export type AuthUser = { id: string; name?: string; username: string; role: Role; tokenVersion: number };
 function secret(): string {
   const value = process.env.JWT_SECRET;
-  if (!value || value.length < 32) throw new Error("JWT_SECRET minimal 32 karakter.");
+  if (!value || value.length < 32) throw new ConfigError("JWT_SECRET belum diisi atau kurang dari 32 karakter pada environment hosting.");
   return value;
 }
 export const hashPassword = (password: string) => bcrypt.hash(password, 12);
 export const verifyPassword = (password: string, hash: string) => bcrypt.compare(password, hash);
+// Hash palsu agar login username tak dikenal butuh waktu yang sama (tidak membocorkan username terdaftar).
+let dummyHash: Promise<string> | undefined;
+export async function verifyLogin(user: { password: string; isActive: boolean } | null, password: string) {
+  const valid = await verifyPassword(password, user?.password ?? await (dummyHash ??= hashPassword("dummy-password-for-timing")));
+  return !!user?.isActive && valid;
+}
 export function signToken(user: AuthUser) {
   return jwt.sign({ sub: user.id, version: user.tokenVersion, purpose: "session" }, secret(),
     { algorithm: "HS256", expiresIn: "12h", issuer: "ptkom", audience: "internal" });
@@ -29,7 +35,10 @@ function verify(req: Request, audience: string) {
 export async function getAuthUser(req: Request): Promise<AuthUser | null> {
   const data = verify(req, "internal");
   if (!data || data.purpose !== "session" || typeof data.sub !== "string" || !Number.isInteger(data.version)) return null;
-  const user = await prisma.user.findUnique({ where: { id: data.sub } });
+  const user = await prisma.user.findUnique({
+    where: { id: data.sub },
+    select: { id: true, name: true, username: true, role: true, isActive: true, tokenVersion: true },
+  });
   if (!user?.isActive || user.tokenVersion !== data.version) return null;
   return { id: user.id, name: user.name, username: user.username, role: user.role, tokenVersion: user.tokenVersion };
 }
@@ -47,5 +56,3 @@ export function canUpload(req: Request, reportId: string) {
   const data = verify(req, "attachment");
   return data?.purpose === "upload" && data.sub === reportId;
 }
-export function unauthorized(message = "Butuh login (Bearer token).") { return Response.json({ error: message }, { status: 401 }); }
-export function forbidden(message = "Akses ditolak.") { return Response.json({ error: message }, { status: 403 }); }

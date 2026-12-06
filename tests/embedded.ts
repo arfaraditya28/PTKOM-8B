@@ -20,10 +20,10 @@ async function main() {
     for (const entry of await readdir(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) await scan(full);
-      else if (entry.name === 'route.ts') routes.push({ parts: path.relative('app', dir).split(path.sep), methods: await import(pathToFileURL(path.resolve(full)).href) });
+      else if (entry.name === 'route.ts') routes.push({ parts: path.relative('src/app', dir).split(path.sep), methods: await import(pathToFileURL(path.resolve(full)).href) });
     }
   }
-  await scan('app/api');
+  await scan('src/app/api');
   routes.sort((a, b) => a.parts.filter(p => p.startsWith('[')).length - b.parts.filter(p => p.startsWith('[')).length);
   const originalFetch = globalThis.fetch;
   // Invoke the real route handlers with actual Request/Response objects, without opening a network port.

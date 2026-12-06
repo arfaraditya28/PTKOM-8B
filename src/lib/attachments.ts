@@ -1,6 +1,5 @@
 import { ApiError } from "./http";
-export const MAX_FILE_SIZE = 5 * 1024 * 1024;
-export const MAX_ATTACHMENTS = 3;
+export { MAX_FILE_SIZE, MAX_FILE_SIZE_MB, MAX_ATTACHMENTS } from "./constants";
 export function detectFile(data: Uint8Array) {
   const b = Buffer.from(data);
   if (b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))) return { mime: "image/png", ext: "png" };

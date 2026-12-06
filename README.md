@@ -46,6 +46,31 @@ Biarkan terminal tetap menyala. Buka:
 
 Akun awal: **admin** dan **petugas01**. Password mengikuti `SEED_ADMIN_PASSWORD` dan `SEED_PETUGAS_PASSWORD` di `.env` saat akun pertama dibuat. Seed ulang tidak mengganti password akun lama. Laporan demo tidak dibuat; angka dashboard mengikuti data sebenarnya. Layanan awal kosong dan dapat ditambahkan admin.
 
+## Struktur folder
+
+```text
+src/
+├── app/                  # Halaman & API (Next.js App Router)
+│   ├── api/              # Endpoint backend
+│   ├── admin/ login/ pelaporan/ laporan-publik/ tracking/
+│   └── layout.tsx, page.tsx, globals.css
+├── components/
+│   ├── landing/          # Bagian halaman beranda (Navbar, Hero, Layanan, ...)
+│   ├── pelaporan/        # Form pelaporan & daftar laporan publik
+│   ├── admin/            # Dashboard admin/petugas
+│   └── layout/           # Komponen bersama (Footer)
+├── hooks/                # React hooks
+├── lib/                  # Logika backend & helper (auth, prisma, validator, ...)
+└── types.ts
+prisma/                   # Schema & seed database
+scripts/                  # Skrip setup & pengecekan
+tests/                    # Unit & integration test
+docs/                     # Dokumentasi
+public/                   # Gambar & aset statis
+```
+
+Import memakai alias `@/` yang menunjuk ke `src/`, misalnya `import { Footer } from "@/components/layout/Footer"`.
+
 ## Fitur yang tersambung
 
 - Laporan warga tanpa akun: kategori, instansi tujuan, validasi, nomor harian WIB dan kode tracking unik.
@@ -58,6 +83,22 @@ Akun awal: **admin** dan **petugas01**. Password mengikuti `SEED_ADMIN_PASSWORD`
 - Ekspor rekap CSV maksimal 10.000 laporan terbaru, tanpa kontak/nama pelapor maupun kode tracking.
 
 Alur status: DIAJUKAN → DIVERIFIKASI → DIPROSES → SELESAI. Penolakan membutuhkan alasan. Laporan baru tidak langsung ditampilkan publik; admin menulis judul/ringkasan publik yang bebas identitas warga.
+
+## Deploy (Vercel + Neon)
+
+1. **Environment Variables** di Vercel (Settings → Environment Variables), isi untuk *Production* dan *Preview*:
+   - `DATABASE_URL`: URL *pooled* dari Neon, tambahkan `&connect_timeout=15`.
+   - `JWT_SECRET`: string acak minimal 32 karakter (bisa dibuat dengan `npm run env:setup` lalu salin dari `.env`).
+2. **Buat tabel di database Neon** dari laptop (dengan `.env` berisi URL Neon yang sama):
+   ```powershell
+   npm run db:setup
+   ```
+   Perintah ini menjalankan `prisma db push`, menyinkronkan counter, dan membuat akun awal + kategori.
+3. **Redeploy** di Vercel. Build otomatis menjalankan `prisma generate`.
+4. Cek `https://<domain-kamu>/api/health`. Hasil harus `{"status":"ok"}`. Jika `503`, buka
+   Vercel → Logs dan cari baris `API failure`: di sana tertulis penyebabnya (mis. *tabel belum ada* atau *JWT_SECRET belum diisi*).
+
+Batas unggahan bukti 4 MB per file, karena Vercel menolak request di atas 4,5 MB.
 
 ## Pengujian
 

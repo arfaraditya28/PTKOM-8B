@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { navItems } from "@/src/lib/constants";
+import { navItems } from "@/lib/constants";
 
 /**
  * Melacak section aktif untuk highlight navbar.
