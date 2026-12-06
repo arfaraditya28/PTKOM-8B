@@ -21,7 +21,7 @@ export default function HomePage() {
       />
 
       <main>
-        <Hero />
+        <Hero onNavClick={handleNavClick} />
         <Profile />
         <Karakteristik />
         <Layanan />

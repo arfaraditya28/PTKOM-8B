@@ -8,7 +8,7 @@ export function Karakteristik() {
       className="scroll-mt-[70px] px-6 py-10"
     >
       <div className="mx-auto w-full max-w-[1280px]">
-        <h2 className="text-[28px] font-extrabold tracking-tight text-navy sm:text-[32px]">
+        <h2 className="text-[32px] font-extrabold tracking-tight">
           Gambaran Umum Wilayah
         </h2>
         <p className="mt-2 text-[15px] text-black">
@@ -20,9 +20,9 @@ export function Karakteristik() {
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="rounded-2xl bg-white p-6 text-center shadow-sm sm:p-8"
+              className="rounded-2xl bg-white p-8 text-center shadow-sm"
             >
-              <p className="text-2xl font-extrabold text-brand sm:text-[28px]">
+              <p className="text-[28px] font-extrabold text-[#2B6CB0]">
                 {stat.value}
               </p>
               <p className="mt-2 text-sm text-black">{stat.label}</p>
@@ -30,9 +30,20 @@ export function Karakteristik() {
           ))}
         </div>
 
-        <div className="mt-8 grid items-center gap-8 rounded-3xl bg-white p-6 shadow-sm sm:p-10 lg:grid-cols-[1fr_380px]">
+        <div className="mt-8 grid items-center gap-4 rounded-3xl bg-white p-10 shadow-sm lg:grid-cols-[1fr_380px]">
           <div>
-            <h3 className="text-2xl font-extrabold leading-snug text-navy">
+            <p className="inline-flex items-center gap-2.5 text-[13px] font-semibold text-[#006A61]">
+              <Image
+                src="/icon-gps.png"
+                alt=""
+                aria-hidden="true"
+                width={20}
+                height={20}
+                className="h-5 w-5"
+              />
+              Gambaran Umum Wilayah Geografis
+            </p>
+            <h3 className="mt-3 text-2xl font-extrabold leading-snug">
               Posisi Geostrategis di Kecamatan Sekampung
             </h3>
             <p className="mt-4 text-[15px] leading-relaxed text-black">

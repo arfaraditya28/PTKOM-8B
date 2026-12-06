@@ -14,10 +14,10 @@ export const stats: Stat[] = [
 ];
 
 export const fiturLaporan: FiturLaporan[] = [
-  { label: "Kategori pengaduan", description: "Pilih kategori agar laporan langsung diteruskan ke petugas yang menanganinya." },
-  { label: "Identitas dirahasiakan", description: "Nama, kontak, dan bukti hanya dapat dilihat petugas, tidak pernah ditampilkan publik." },
-  { label: "Lacak dengan kode", description: "Setiap laporan mendapat kode tracking untuk memantau status dan tanggapan petugas." },
-  { label: "Respons 24 jam", description: "Petugas menanggapi laporan yang masuk dalam waktu 24 jam." },
+  { label: "Kategori Pengaduan", icon: "/icon-kategori.png" },
+  { label: "Kerahasiaan Terjamin", icon: "/icon-privacy.png" },
+  { label: "Tracking Laporan", icon: "/icon-tracking.png" },
+  { label: "Respons 24 Jam", icon: "/icon-jam.png" },
 ];
 
 export const statusLabels: Record<string, string> = {

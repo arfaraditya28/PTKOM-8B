@@ -1,55 +1,71 @@
-import Link from "next/link";
+import Image from "next/image";
 import { fiturLaporan } from "@/lib/constants";
 import PublicServices from "./PublicServices";
 
 export function Layanan() {
   return (
-    <section id="layanan" className="scroll-mt-[70px] px-6 pb-20 pt-10">
+    <section id="layanan" className="scroll-mt-[70px] px-6 pb-16 pt-10">
       <div className="mx-auto w-full max-w-[1280px]">
-        <h2 className="text-[28px] font-extrabold tracking-tight text-navy sm:text-[32px]">
-          Layanan Warga
+        <h2 className="text-center text-4xl font-extrabold uppercase tracking-tight text-black sm:text-[40px]">
+          Portal Layanan Terpadu
         </h2>
-        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-black">
-          Penyaluran pengaduan dan aspirasi warga secara langsung,
-          transparan, dan dapat dipantau sampai selesai.
+        <p className="mt-2 text-center text-[28px] font-extrabold tracking-tight text-[#0F365F] sm:text-[32px]">
+          Layanan Prioritas Warga Sekampung
+        </p>
+        <p className="mx-auto mt-4 max-w-3xl text-center text-xl leading-relaxed text-black">
+          Penyelesaian dan penyaluran aspirasi pengawasan publik secara
+          langsung, transparan, dan efisien.
         </p>
 
-        <div className="mt-8 grid gap-8 rounded-3xl bg-white p-6 shadow-sm sm:p-10 lg:grid-cols-[1fr_minmax(0,460px)]">
-          <div className="flex flex-col">
-            <h3 className="text-2xl font-extrabold text-navy">
-              Laporan Masyarakat &amp; Aspirasi
-            </h3>
-            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-slate-700">
-              Sampaikan pengaduan, kritik konstruktif, aspirasi pembangunan,
-              atau permintaan informasi langsung kepada Camat dan petugas
-              terkait.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3 lg:mt-auto lg:pt-8">
-              <Link
-                href="/pelaporan"
-                className="inline-flex items-center rounded-lg bg-brand px-6 py-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-              >
-                Sampaikan Laporan
-              </Link>
-              <Link
-                href="/laporan-publik"
-                className="inline-flex items-center rounded-lg px-4 py-3.5 text-sm font-bold text-brand underline-offset-4 transition-colors hover:bg-muted hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-              >
-                Lihat laporan publik
-              </Link>
-            </div>
+        <div className="relative mx-auto mt-10 w-full max-w-[1120px] rounded-3xl bg-white p-10 shadow-sm">
+          <span className="absolute right-8 top-8 rounded-full bg-[#D4E3FF] px-3.5 py-1.5 text-xs font-semibold text-[#0F365F]">
+            <span aria-hidden="true" className="text-[#1960A3]">
+              ●
+            </span>{" "}
+            Kanal Warga Siaga
+          </span>
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#1960A3]">
+            <Image
+              src="/icon-laporan.png"
+              alt=""
+              aria-hidden="true"
+              width={26}
+              height={26}
+              className="h-[26px] w-[26px] object-contain"
+            />
           </div>
-
-          <dl className="divide-y divide-slate-200 rounded-2xl bg-muted px-5">
+          <h3 className="mt-6 text-2xl font-extrabold">
+            Laporan Masyarakat &amp; Aspirasi
+          </h3>
+          <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-black">
+            Sampaikan pengaduan, kritik konstruktif, aspirasi pembangunan,
+            atau permintaan informasi langsung kepada Camat dan petugas
+            terkait.
+          </p>
+          <ul className="mt-6 grid grid-cols-1 gap-3 text-sm font-medium sm:grid-cols-2">
             {fiturLaporan.map((fitur) => (
-              <div key={fitur.label} className="py-4">
-                <dt className="text-sm font-bold text-navy">{fitur.label}</dt>
-                <dd className="mt-1 text-sm leading-relaxed text-slate-700">
-                  {fitur.description}
-                </dd>
-              </div>
+              <li key={fitur.label} className="flex items-center gap-2.5 rounded-lg bg-[#F1F4F6] px-4 py-3">
+                <Image
+                  src={fitur.icon}
+                  alt=""
+                  aria-hidden="true"
+                  width={20}
+                  height={20}
+                  className="h-5 w-5 shrink-0 object-contain"
+                />
+                {fitur.label}
+              </li>
             ))}
-          </dl>
+          </ul>
+          <div className="mt-8 flex justify-end">
+            <a
+              href="/pelaporan"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#2B6CB0] px-6 py-3.5 text-[13px] font-bold text-white shadow transition hover:brightness-110"
+            >
+              Sampaikan Laporan Warga
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
         </div>
         <PublicServices />
       </div>
