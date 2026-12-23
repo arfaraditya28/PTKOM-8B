@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { navItems } from "@/lib/constants";
 import type { NavClickHandler } from "@/hooks/useActiveSection";
@@ -13,20 +13,28 @@ type NavbarProps = {
 
 export function Navbar({ activeSection, onNavClick, onLogoClick }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-black/5 bg-white">
+    <header
+      className="sticky top-0 z-50 border-b border-black/5 bg-white"
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !menuOpen) return;
+        setMenuOpen(false);
+        toggle.current?.focus();
+      }}
+    >
       <div className="flex w-full items-center justify-between px-6 py-4 sm:px-10 lg:px-14">
         <a href="#top" onClick={onLogoClick} className="flex items-center gap-3">
           <Image
             src="/logo-sekampung.png"
             alt="Logo Kecamatan Sekampung"
             width={56}
-            height={64}
-            className="h-14 w-auto"
-            priority
+            height={56}
+            className="h-14 w-auto shrink-0"
+            loading="eager"
           />
-          <span className="truncate text-xl font-extrabold tracking-tight sm:text-2xl">
+          <span className="text-lg font-extrabold leading-tight tracking-tight sm:text-2xl">
             Kecamatan Sekampung
           </span>
         </a>
@@ -67,10 +75,12 @@ export function Navbar({ activeSection, onNavClick, onLogoClick }: NavbarProps) 
           })}
         </nav>
         <button
+          ref={toggle}
           type="button"
           className="flex h-11 w-11 shrink-0 flex-col items-center justify-center gap-1.5 rounded-lg transition hover:bg-black/5 md:hidden"
           aria-label={menuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
           aria-expanded={menuOpen}
+          aria-controls="menu-seluler"
           onClick={() => setMenuOpen((open) => !open)}
         >
           <span
@@ -88,6 +98,7 @@ export function Navbar({ activeSection, onNavClick, onLogoClick }: NavbarProps) 
         </button>
       </div>
       <nav
+        id="menu-seluler"
         aria-label="Navigasi seluler"
         className={`absolute inset-x-0 top-full grid bg-white shadow-lg transition-all duration-300 ease-out md:hidden ${
           menuOpen

@@ -5,8 +5,8 @@ import { navItems } from "@/lib/constants";
 
 /**
  * Melacak section aktif untuk highlight navbar.
- * Logika dipindah dari app/page.tsx tanpa perubahan behavior:
- * - klik anchor memakai scroll manual + offset header
+ * - klik anchor memakai scroll manual + offset header; halus atau langsung
+ *   mengikuti scroll-behavior di globals.css (prefers-reduced-motion)
  * - IntersectionObserver mengunci target selama smooth-scroll
  *   agar section perantara tidak menimpa active state
  */
@@ -68,7 +68,7 @@ export function useActiveSection() {
     if (el) {
       const top =
         el.getBoundingClientRect().top + window.scrollY - headerHeight - extra;
-      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+      window.scrollTo({ top: Math.max(0, top) });
     }
     // Pengaman: kalau event arrival/scrollend tidak terjadi, lepas kunci
     // maksimal 2 detik lalu koreksi posisi aktif dari scroll saat ini.
@@ -89,7 +89,7 @@ export function useActiveSection() {
     if (lockTimeoutRef.current) {
       clearTimeout(lockTimeoutRef.current);
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0 });
     lockTimeoutRef.current = setTimeout(() => {
       releaseLock();
       setActiveSection("");

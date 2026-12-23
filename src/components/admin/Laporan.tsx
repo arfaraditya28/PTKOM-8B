@@ -5,7 +5,8 @@ import { useApi } from "@/hooks/useApi";
 import { dateWib, notifyDataChanged, statusLabels } from "@/lib/client-api";
 import { Dropdown, statusOptions } from "@/components/ui/Dropdown";
 import ReportDetail from "./ReportDetail";
-import { btn, Card, EmptyState, ErrorBox, field, Icon, PageHeader, Skeleton, StatusBadge } from "./ui";
+import { LoadError } from "@/components/ui/LoadError";
+import { btn, Card, EmptyState, field, Icon, PageHeader, Skeleton, StatusBadge } from "./ui";
 
 type Report = { id: string; reportNumber: string; title: string; status: string; location: string; createdAt: string; category: { id: string; name: string } };
 type List = { data: Report[]; pagination: { page: number; total: number; pages: number } };
@@ -46,19 +47,19 @@ export default function Laporan() {
       <form className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-4" onSubmit={e => { e.preventDefault(); setQuery(search.trim()); setPage(1); }}>
         <label className="relative min-w-[220px] flex-1">
           <span className="sr-only">Cari laporan</span>
-          <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Cari nomor, judul, atau lokasi…" maxLength={200} className={`${field.replace("mt-1.5 ", "")} pl-9`} />
         </label>
-        <Dropdown ariaLabel="Filter status" value={status} onChange={v => { setStatus(v); setPage(1); }} options={statusOptions(statusLabels)} className={filterField} />
-        <Dropdown ariaLabel="Filter kategori" value={category} onChange={v => { setCategory(v); setPage(1); }} className={filterField}
+        <Dropdown ariaLabel="Filter status" prefix="Status" value={status} onChange={v => { setStatus(v); setPage(1); }} options={statusOptions(statusLabels)} className={filterField} />
+        <Dropdown ariaLabel="Filter kategori" prefix="Kategori" value={category} onChange={v => { setCategory(v); setPage(1); }} className={filterField}
           options={[{ value: "", label: "Semua kategori" }, ...(categories.data?.data.map(c => ({ value: c.id, label: c.name })) ?? [])]} />
-        <Dropdown ariaLabel="Urutan laporan" value={sort} onChange={v => { setSort(v); setPage(1); }} className={filterField}
+        <Dropdown ariaLabel="Urutan laporan" prefix="Urutan" value={sort} onChange={v => { setSort(v); setPage(1); }} className={filterField}
           options={[{ value: "newest", label: "Terbaru" }, { value: "oldest", label: "Terlama" }]} />
         <button className={btn.primary}>Cari</button>
         {filtered && <button type="button" onClick={resetFilters} className={btn.ghost}>Reset</button>}
       </form>
 
-      {error && <div className="p-4"><ErrorBox>{error}</ErrorBox></div>}
+      {error && <div className="p-4"><LoadError>{error}</LoadError></div>}
       {!data && !error && <div className="space-y-3 p-4">{[0, 1, 2, 3].map(i => <Skeleton key={i} className="h-14" />)}</div>}
       {data?.data.length === 0 && <EmptyState icon="search" title={filtered ? "Tidak ada laporan yang cocok" : "Belum ada laporan"}>
         {filtered ? <button type="button" onClick={resetFilters} className={btn.ghost}>Hapus filter</button> : "Laporan dari warga akan muncul di sini."}
@@ -75,7 +76,7 @@ export default function Laporan() {
               <td className="px-3 py-3.5 text-slate-600">{r.category.name}</td>
               <td className="hidden max-w-[200px] truncate px-3 py-3.5 text-slate-600 xl:table-cell">{r.location}</td>
               <td className="px-3 py-3.5"><StatusBadge status={r.status} /></td>
-              <td className="px-3 py-3.5 text-right"><button type="button" onClick={e => { e.stopPropagation(); openDetail(r.id); }} className={btn.ghost}>Detail<Icon name="chevronRight" className="h-4 w-4" /></button></td>
+              <td className="px-3 py-3.5 text-right"><button type="button" onClick={e => { e.stopPropagation(); openDetail(r.id); }} aria-label={`Detail ${r.title}`} className={btn.ghost}>Detail<Icon name="chevronRight" className="h-4 w-4" /></button></td>
             </tr>)}
           </tbody>
         </table>

@@ -20,7 +20,7 @@ export default function HomePage() {
         onLogoClick={handleLogoClick}
       />
 
-      <main>
+      <main id="konten">
         <Hero onNavClick={handleNavClick} />
         <Profile />
         <Karakteristik />

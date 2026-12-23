@@ -6,11 +6,33 @@
   --color-brand-dark: #154f87;
   --color-surface: #f1f1f1;
   --color-muted: #f1f4f6;
+  /* Garis tepi kolom isian: minimal 3:1 terhadap latar putih dan abu-abu panel. */
+  --color-control: #7f8da1;
   --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Area sentuh minimal 44px di layar kecil dan perangkat sentuh; ukuran desktop tidak berubah. */
+@utility tap {
+  @media (width < 48rem), (pointer: coarse) {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
 }
 
 body {
@@ -41,5 +63,24 @@ body {
   textarea:disabled,
   [aria-disabled="true"] {
     cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  .on-navy :focus-visible {
+    outline-color: #fff;
+  }
+
+  button:not(:disabled):active,
+  a[href]:active {
+    opacity: 0.8;
+  }
+
+  /* Header sticky tidak boleh menutupi tujuan tautan "Lewati ke konten utama". */
+  main {
+    scroll-margin-top: 6rem;
   }
 }
