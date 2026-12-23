@@ -12,13 +12,15 @@ type DropdownProps = {
   onChange: (value: string) => void;
   options: DropdownOption[];
   placeholder?: string;
+  /** Label yang ikut tampil di tombol saat sebuah nilai dipilih, mis. "Status: Selesai". */
+  prefix?: string;
   id?: string;
   ariaLabel?: string;
   ariaLabelledBy?: string;
   className?: string;
 };
 
-export function Dropdown({ value, onChange, options, placeholder = "Pilih", id, ariaLabel, ariaLabelledBy, className = "" }: DropdownProps) {
+export function Dropdown({ value, onChange, options, placeholder = "Pilih", prefix, id, ariaLabel, ariaLabelledBy, className = "" }: DropdownProps) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
@@ -86,11 +88,11 @@ export function Dropdown({ value, onChange, options, placeholder = "Pilih", id, 
       aria-activedescendant={open ? `${listId}-${active}` : undefined}
       onClick={() => (open ? setOpen(false) : openList())}
       onKeyDown={onKeyDown}
-      className={`flex w-full items-center justify-between gap-2 rounded-lg border bg-white px-3 py-2 text-left text-sm shadow-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15 ${open ? "border-brand ring-2 ring-brand/15" : "border-slate-300 hover:border-slate-400"}`}
+      className={`tap flex w-full items-center justify-between gap-2 rounded-lg border bg-white px-3 py-2 text-left text-sm shadow-sm outline-none transition focus:border-brand focus:ring-1 focus:ring-brand ${open ? "border-brand ring-1 ring-brand" : "border-control hover:border-slate-600"}`}
     >
-      <span className={`truncate ${selected ? "font-medium text-navy" : "text-slate-500"}`}>{selected?.label ?? placeholder}</span>
+      <span className={`truncate ${selected ? "font-medium text-navy" : "text-slate-500"}`}>{prefix && value && <span className="font-normal text-slate-500">{prefix}: </span>}{selected?.label ?? placeholder}</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
-        className={`h-4 w-4 shrink-0 transition-transform duration-200 ${open ? "rotate-180 text-brand" : "text-slate-400"}`}>
+        className={`h-4 w-4 shrink-0 transition-transform duration-200 ${open ? "rotate-180 text-brand" : "text-slate-500"}`}>
         <path d="m6 9 6 6 6-6" />
       </svg>
     </button>
@@ -116,7 +118,7 @@ export function Dropdown({ value, onChange, options, placeholder = "Pilih", id, 
           onMouseEnter={() => setActive(index)}
           onMouseDown={e => e.preventDefault()}
           onClick={() => choose(index)}
-          className={`truncate px-3 py-1.5 text-sm transition-colors ${isSelected ? "bg-brand font-semibold text-white" : isActive ? "bg-[#EAF2FB] text-navy" : "text-slate-800"}`}
+          className={`truncate px-3 py-1.5 text-sm transition-colors max-md:py-3 pointer-coarse:py-3 ${isSelected ? "bg-brand font-semibold text-white" : isActive ? "bg-[#EAF2FB] text-navy" : "text-slate-800"}`}
         >
           {option.label}
         </li>;

@@ -3,12 +3,12 @@ import { useEffect, useRef } from "react";
 import { statusLabels } from "@/lib/constants";
 
 export const btn = {
-  primary: "inline-flex items-center justify-center gap-2 rounded-lg bg-[#1960A3] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#154f87] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1960A3] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
-  secondary: "inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1960A3] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
-  danger: "inline-flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50",
-  ghost: "inline-flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold text-[#1960A3] transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50",
+  primary: "tap inline-flex items-center justify-center gap-2 rounded-lg bg-[#1960A3] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#154f87] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1960A3] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+  secondary: "tap inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1960A3] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+  danger: "tap inline-flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50",
+  ghost: "tap inline-flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold text-[#1960A3] transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50",
 };
-export const field = "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#1960A3] focus:ring-2 focus:ring-[#1960A3]/15";
+export const field = "tap mt-1.5 w-full rounded-lg border border-control bg-white px-3 py-2 text-base text-slate-900 shadow-sm outline-none transition placeholder:text-slate-500 hover:border-slate-600 focus:border-brand focus:ring-1 focus:ring-brand md:text-sm";
 export const labelText = "block text-sm font-medium text-slate-700";
 
 const paths = {
@@ -53,7 +53,7 @@ export function StatusBadge({ status }: { status: string }) {
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
   return <div className="flex flex-wrap items-end justify-between gap-4">
-    <div><h1 className="text-2xl font-bold tracking-tight text-[#0F3460]">{title}</h1>{description && <p className="mt-1 text-sm text-slate-500">{description}</p>}</div>
+    <div><h1 className="text-2xl font-bold tracking-tight text-[#0F3460]">{title}</h1>{description && <p className="mt-1 text-sm text-slate-600">{description}</p>}</div>
     {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
   </div>;
 }
@@ -74,11 +74,10 @@ export function EmptyState({ icon = "inbox", title, children }: { icon?: IconNam
 export function Skeleton({ className = "" }: { className?: string }) {
   return <div className={`animate-pulse rounded-lg bg-slate-200/70 ${className}`} />;
 }
-export function ErrorBox({ children }: { children: React.ReactNode }) {
-  return <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{children}</p>;
-}
+const focusable = 'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
-function useOverlay(open: boolean, onClose: () => void) {
+/** Escape menutup, Tab berputar di dalam panel, dan fokus kembali ke pemicu setelah ditutup. */
+export function useOverlay(open: boolean, onClose: () => void) {
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; });
@@ -86,7 +85,15 @@ function useOverlay(open: boolean, onClose: () => void) {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
     panel.current?.focus();
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") close.current(); };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { close.current(); return; }
+      if (event.key !== "Tab" || !panel.current) return;
+      const items = [...panel.current.querySelectorAll<HTMLElement>(focusable)].filter(item => item.offsetParent !== null);
+      const first = items[0], last = items[items.length - 1], active = document.activeElement;
+      const outside = !panel.current.contains(active);
+      if (event.shiftKey && (active === first || active === panel.current || outside)) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && (active === last || outside)) { event.preventDefault(); first?.focus(); }
+    };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; previous?.focus(); };
@@ -98,7 +105,7 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
   if (!open) return null;
   return <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 backdrop-blur-[2px] sm:items-center" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
     <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="w-full max-w-lg rounded-2xl bg-white shadow-xl outline-none">
-      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4"><h2 className="text-lg font-bold text-slate-800">{title}</h2><button type="button" onClick={onClose} aria-label="Tutup" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"><Icon name="x" /></button></div>
+      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4"><h2 className="text-lg font-bold text-slate-800">{title}</h2><button type="button" onClick={onClose} aria-label="Tutup" className="tap grid place-items-center rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"><Icon name="x" /></button></div>
       <div className="px-5 py-5">{children}</div>
     </div>
   </div>;
@@ -110,7 +117,7 @@ export function Drawer({ open, title, subtitle, onClose, children }: { open: boo
     <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="flex h-full w-full max-w-2xl flex-col bg-[#F8FAFC] shadow-2xl outline-none">
       <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-6 py-4">
         <div className="min-w-0"><h2 className="truncate text-lg font-bold text-slate-800">{title}</h2>{subtitle && <div className="mt-1">{subtitle}</div>}</div>
-        <button type="button" onClick={onClose} aria-label="Tutup detail" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"><Icon name="x" /></button>
+        <button type="button" onClick={onClose} aria-label="Tutup detail" className="tap grid shrink-0 place-items-center rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"><Icon name="x" /></button>
       </div>
       <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
     </div>
@@ -127,8 +134,8 @@ export function Toast({ message, onClose }: { message: ToastMessage; onClose: ()
     return () => clearTimeout(timer);
   }, [message]);
   if (!message) return null;
-  return <div role={message.ok ? "status" : "alert"} className={`fixed bottom-6 left-1/2 z-[60] flex max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg ${message.ok ? "bg-emerald-700" : "bg-rose-700"}`}>
+  return <div role={message.ok ? "status" : "alert"} className={`on-navy fixed bottom-6 left-1/2 z-[60] flex max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg ${message.ok ? "bg-emerald-700" : "bg-rose-700"}`}>
     <Icon name={message.ok ? "check" : "alert"} className="h-4 w-4 shrink-0" /><span>{message.text}</span>
-    <button type="button" onClick={onClose} aria-label="Tutup pesan" className="ml-1 rounded p-0.5 hover:bg-white/15"><Icon name="x" className="h-4 w-4" /></button>
+    <button type="button" onClick={onClose} aria-label="Tutup pesan" className="tap ml-1 grid shrink-0 place-items-center rounded p-0.5 hover:bg-white/15"><Icon name="x" className="h-4 w-4" /></button>
   </div>;
 }

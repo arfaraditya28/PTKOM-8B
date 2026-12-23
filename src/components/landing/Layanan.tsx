@@ -17,7 +17,7 @@ export function Layanan() {
           langsung, transparan, dan efisien.
         </p>
 
-        <div className="relative mx-auto mt-10 w-full max-w-[1120px] rounded-3xl bg-white p-10 shadow-sm">
+        <div className="relative mx-auto mt-10 w-full max-w-[1120px] rounded-3xl bg-white p-6 shadow-sm sm:p-10">
           <span className="absolute right-8 top-8 rounded-full bg-[#D4E3FF] px-3.5 py-1.5 text-xs font-semibold text-[#0F365F]">
             <span aria-hidden="true" className="text-[#1960A3]">
               ●
@@ -60,7 +60,7 @@ export function Layanan() {
           <div className="mt-8 flex justify-end">
             <a
               href="/pelaporan"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#2B6CB0] px-6 py-3.5 text-[13px] font-bold text-white shadow transition hover:brightness-110"
+              className="tap inline-flex items-center gap-2 rounded-lg bg-[#2B6CB0] px-6 py-3.5 text-[13px] font-bold text-white shadow transition hover:brightness-110"
             >
               Sampaikan Laporan Warga
               <span aria-hidden="true">&rarr;</span>

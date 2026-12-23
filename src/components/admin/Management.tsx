@@ -5,7 +5,8 @@ import { useApi } from "@/hooks/useApi";
 import { requestJson, jsonOptions, notifyDataChanged } from "@/lib/client-api";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { useSession } from "./Session";
-import { btn, Card, EmptyState, ErrorBox, field, Icon, labelText, Modal, PageHeader, Skeleton, Toast, type IconName, type ToastMessage } from "./ui";
+import { LoadError } from "@/components/ui/LoadError";
+import { btn, Card, EmptyState, field, Icon, labelText, Modal, PageHeader, Skeleton, Toast, type IconName, type ToastMessage } from "./ui";
 
 // Dropdown kustom tidak boleh dibungkus <label>: klik opsi akan diteruskan ke tombol dan membuka menu lagi.
 function RoleField({ name, label, initial }: { name: string; label: string; initial: string }) {
@@ -29,8 +30,8 @@ type CrudConfig = {
 };
 
 const pill = (on: boolean, yes: string, no: string) =>
-  <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${on ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{on ? yes : no}</span>;
-const muted = (value: unknown) => <span className="line-clamp-2 whitespace-pre-line text-slate-500">{String(value || "—")}</span>;
+  <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${on ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{on ? yes : no}</span>;
+const muted = (value: unknown) => <span className="line-clamp-2 whitespace-pre-line text-slate-500">{String(value || "Belum diisi")}</span>;
 
 function Crud({ title, description, noun, icon, path, fields, columns, users = false }: CrudConfig) {
   const router = useRouter();
@@ -75,7 +76,7 @@ function Crud({ title, description, noun, icon, path, fields, columns, users = f
       actions={<button type="button" disabled={busy} onClick={() => setEditing(null)} className={btn.primary}><Icon name="plus" className="h-4 w-4" />Tambah {noun.toLowerCase()}</button>} />
 
     <Card>
-      {error && <div className="p-4"><ErrorBox>{error}</ErrorBox></div>}
+      {error && <div className="p-4"><LoadError>{error}</LoadError></div>}
       {!data && !error && <div className="space-y-3 p-4">{[0, 1, 2].map(i => <Skeleton key={i} className="h-12" />)}</div>}
       {data?.data.length === 0 && <EmptyState icon={icon} title={`Belum ada ${noun.toLowerCase()}`}>Klik &quot;Tambah {noun.toLowerCase()}&quot; untuk membuat data pertama.</EmptyState>}
       {!!data?.data.length && <div className="relative overflow-x-auto">
@@ -87,8 +88,8 @@ function Crud({ title, description, noun, icon, path, fields, columns, users = f
             {data.data.map(row => <tr key={row.id} className="hover:bg-slate-50/70">
               {columns.map(c => <td key={c.label} className={`px-4 py-3.5 align-top ${c.className ?? ""}`}>{c.render(row)}</td>)}
               <td className="whitespace-nowrap px-4 py-3 text-right">
-                <button type="button" disabled={busy} onClick={() => setEditing(row)} className={btn.ghost}>Ubah</button>
-                <button type="button" disabled={busy || (users && row.isActive === false)} onClick={() => remove(row)} className={btn.danger}>{users ? "Nonaktifkan" : "Hapus"}</button>
+                <button type="button" disabled={busy} onClick={() => setEditing(row)} aria-label={`Ubah ${row.name}`} className={btn.ghost}>Ubah</button>
+                <button type="button" disabled={busy || (users && row.isActive === false)} onClick={() => remove(row)} aria-label={`${users ? "Nonaktifkan" : "Hapus"} ${row.name}`} className={btn.danger}>{users ? "Nonaktifkan" : "Hapus"}</button>
               </td>
             </tr>)}
           </tbody>
@@ -99,18 +100,18 @@ function Crud({ title, description, noun, icon, path, fields, columns, users = f
     <Modal open={editing !== undefined} title={editing ? `Ubah ${noun.toLowerCase()}` : `Tambah ${noun.toLowerCase()}`} onClose={() => setEditing(undefined)}>
       <form key={editing?.id ?? "new"} onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
         {visibleFields.map(f => f.type === "checkbox"
-          ? <label key={f.key} className="flex items-center gap-2 text-sm font-medium text-slate-700 sm:col-span-2">
+          ? <label key={f.key} className="tap flex items-center gap-2 text-sm font-medium text-slate-700 sm:col-span-2">
             <input type="checkbox" name={f.key} defaultChecked={editing ? Boolean(editing[f.key]) : true} className="h-4 w-4 rounded border-slate-300 accent-[#1960A3]" />{f.label}
           </label>
           : f.type === "role" ? <RoleField key={f.key} name={f.key} label={f.label} initial={String(editing?.role || "PETUGAS")} />
           : <label key={f.key} className={`${labelText} ${f.full || f.type === "textarea" ? "sm:col-span-2" : ""}`}>
-            {f.label}{f.required && <span className="text-rose-600"> *</span>}
+            {f.label}{(f.required || (f.type === "password" && !editing)) && <span className="text-rose-600"> *</span>}
             {f.type === "textarea" ? <textarea name={f.key} required={f.required} maxLength={f.max} rows={3} defaultValue={String(editing?.[f.key] ?? "")} className={field} />
               : <input name={f.key} type={f.type || "text"} required={f.required || (f.type === "password" && !editing)}
                 minLength={f.type === "password" ? 10 : undefined} maxLength={f.type === "password" ? 72 : f.max}
                 autoComplete={f.type === "password" ? "new-password" : "off"}
                 defaultValue={f.type === "password" ? "" : String(editing?.[f.key] ?? "")} className={field} />}
-            {f.hint && <span className="mt-1 block text-xs font-normal text-slate-400">{f.type === "password" && editing ? "Kosongkan jika tidak ingin mengganti. " : ""}{f.hint}</span>}
+            {f.hint && <span className="mt-1 block text-xs font-normal text-slate-500">{f.type === "password" && editing ? "Kosongkan jika tidak ingin mengganti. " : ""}{f.hint}</span>}
           </label>)}
         {users && editing?.id === session.id && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 sm:col-span-2">Ini akun Anda sendiri. Setelah disimpan, Anda perlu login ulang.</p>}
         <div className="flex justify-end gap-2 border-t border-slate-100 pt-4 sm:col-span-2">

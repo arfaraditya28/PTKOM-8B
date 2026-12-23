@@ -11,7 +11,10 @@ export function useApi<T>(url: string, revision = 0) {
   const [changes, setChanges] = useState(0);
 
   useEffect(() => {
-    const refresh = () => setChanges(n => n + 1);
+    const refresh = () => {
+      setState(s => (s.error ? { url: s.url } : s)); // "Coba lagi" kembali ke status memuat
+      setChanges(n => n + 1);
+    };
     window.addEventListener(DATA_CHANGED_EVENT, refresh);
     return () => window.removeEventListener(DATA_CHANGED_EVENT, refresh);
   }, []);

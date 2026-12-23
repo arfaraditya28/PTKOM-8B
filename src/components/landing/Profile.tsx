@@ -3,18 +3,18 @@ import Image from "next/image";
 export function Profile() {
   return (
     <section id="profile" className="scroll-mt-[104px] px-6 py-10">
-      <div className="mx-auto w-full max-w-[1280px] rounded-3xl bg-white p-10 shadow-sm">
+      <div className="mx-auto w-full max-w-[1280px] rounded-3xl bg-white p-6 shadow-sm sm:p-10">
         <h2 className="text-[26px] font-extrabold leading-tight tracking-tight sm:text-[28px] md:text-[32px]">
           <span className="whitespace-nowrap">Tentang Kecamatan</span>{" "}
           Sekampung
         </h2>
-        <div className="mt-8 grid gap-10 md:grid-cols-[400px_1fr] md:items-center">
+        <div className="mt-8 grid gap-10 md:grid-cols-[220px_1fr] lg:grid-cols-[400px_1fr] md:items-center">
           <div className="flex items-center justify-center">
             <Image
               src="/logo-sekampung.png"
               alt="Logo Kecamatan Sekampung"
-              width={340}
-              height={394}
+              width={320}
+              height={320}
               className="h-auto w-80"
             />
           </div>

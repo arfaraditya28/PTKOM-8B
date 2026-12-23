@@ -16,13 +16,13 @@ export function Karakteristik() {
           tiap dusun dan RT.
         </p>
 
-        <div className="mt-8 grid grid-cols-2 gap-5 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="rounded-2xl bg-white p-8 text-center shadow-sm"
+              className="rounded-2xl bg-white px-3 py-6 text-center sm:p-8 shadow-sm"
             >
-              <p className="text-[28px] font-extrabold text-[#2B6CB0]">
+              <p className="whitespace-nowrap text-xl font-extrabold text-[#2B6CB0] sm:text-[28px]">
                 {stat.value}
               </p>
               <p className="mt-2 text-sm text-black">{stat.label}</p>
@@ -30,7 +30,7 @@ export function Karakteristik() {
           ))}
         </div>
 
-        <div className="mt-8 grid items-center gap-4 rounded-3xl bg-white p-10 shadow-sm lg:grid-cols-[1fr_380px]">
+        <div className="mt-8 grid items-center gap-4 rounded-3xl bg-white p-6 shadow-sm sm:p-10 lg:grid-cols-[1fr_380px]">
           <div>
             <p className="inline-flex items-center gap-2.5 text-[13px] font-semibold text-[#006A61]">
               <Image
@@ -73,7 +73,7 @@ export function Karakteristik() {
               alt="Peta Kecamatan Sekampung"
               width={380}
               height={220}
-              className="h-[220px] w-[380px] max-w-full rounded-2xl object-cover"
+              className="aspect-[19/11] h-auto w-[380px] max-w-full rounded-2xl object-cover"
             />
           </div>
         </div>

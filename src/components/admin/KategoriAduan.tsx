@@ -18,7 +18,7 @@ export default function KategoriAduan({
   totalAduan, categories,
 }: KategoriAduanProps) {
 
-  const colors = ["#1960A3", "#2FB257", "#F59E0B", "#A855F7", "#EF4444", "#0EA5E9", "#0F3460"];
+  const colors = ["#1960A3", "#249A49", "#C97A06", "#A855F7", "#EF4444", "#0284C7", "#0F3460"];
   // Urutkan dari terbanyak; kategori kosong tidak digambar di diagram.
   const dataKategori = [...categories].sort((a, b) => b.count - a.count)
     .map((c, i) => ({ nama: c.categoryName, jumlah: c.count, warna: colors[i % colors.length] }));

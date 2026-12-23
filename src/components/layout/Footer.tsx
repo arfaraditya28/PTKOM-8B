@@ -1,6 +1,6 @@
 export function Footer() {
   return (
-    <footer className="bg-[#0F365F] px-6 py-16 text-white">
+    <footer className="on-navy bg-[#0F365F] px-6 py-16 text-white">
       <div className="mx-auto grid w-full max-w-[1280px] gap-12 text-sm leading-relaxed md:grid-cols-3">
         <div>
           <p className="text-lg font-extrabold">Kecamatan Sekampung</p>
@@ -8,15 +8,15 @@ export function Footer() {
             Jl. Raya Sekampung No. 124, Kecamatan Sekampung, Kab. Lampung
             Timur 40872
             <br />
-            <a href="tel:+622287654321" className="hover:underline">
+            <a href="tel:+622287654321" className="tap inline-flex items-center hover:underline">
               (022) 87654321
             </a>{" "}
             /{" "}
-            <a href="tel:+6281122334455" className="hover:underline">
+            <a href="tel:+6281122334455" className="tap inline-flex items-center hover:underline">
               0811-2233-4455
             </a>
             <br />
-            kecamatan.Sekampung@lampungtimurkab.go.id
+            kecamatan.Sekampung@<wbr />lampungtimurkab.go.id
           </p>
         </div>
         <div>
@@ -32,7 +32,7 @@ export function Footer() {
             </div>
             <div className="flex justify-between gap-4">
               <dt>Sabtu - Minggu</dt>
-              <dd className="font-semibold text-[#D58384]">Libur Pelayanan</dd>
+              <dd className="font-semibold text-[#DB8E8F]">Libur Pelayanan</dd>
             </div>
           </dl>
         </div>
@@ -41,7 +41,11 @@ export function Footer() {
             <p className="text-lg font-extrabold">
               Layanan Online Mandiri 24/7
             </p>
-            <div className="mt-3 flex flex-wrap gap-4 underline"><a href="/tracking">Lacak laporan</a><a href="/laporan-publik">Laporan publik</a><a href="/login">Login petugas</a></div>
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 underline md:gap-y-4">
+              <a href="/tracking" className="tap inline-flex items-center hover:no-underline">Lacak laporan</a>
+              <a href="/laporan-publik" className="tap inline-flex items-center hover:no-underline">Laporan publik</a>
+              <a href="/login" className="tap inline-flex items-center hover:no-underline">Login petugas</a>
+            </div>
             <p className="mt-2 text-white">
               Pengaduan berkas online dan pelaporan warga tetap dapat
               dilakukan setiap saat melalui portal ini.

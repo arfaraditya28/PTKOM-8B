@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { requestJson, jsonOptions } from "@/lib/client-api";
 import { MAX_ATTACHMENTS, MAX_FILE_SIZE, MAX_FILE_SIZE_MB } from "@/lib/constants";
@@ -33,7 +32,7 @@ const initialForm = {
 
 export default function Pelaporan() {
   const [form, setForm] = useState(initialForm);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<Category[]>();
   const [categoriesError, setCategoriesError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -43,12 +42,21 @@ export default function Pelaporan() {
   const [files, setFiles] = useState<File[]>([]);
   const [uploadMessage, setUploadMessage] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState(false);
+  const resultHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     requestJson<{ data: Category[] }>("/api/categories")
       .then((json) => setCategories(json.data))
       .catch(() => setCategoriesError("Kategori gagal dimuat. Coba muat ulang halaman."));
   }, []);
+
+  // Form jauh lebih panjang dari halaman hasil; tanpa ini warga tertinggal di bawah dan tidak melihat kode trackingnya.
+  useEffect(() => {
+    if (!result) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    resultHeading.current?.focus({ preventScroll: true });
+  }, [result]);
 
   function set<K extends keyof typeof initialForm>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -95,62 +103,63 @@ export default function Pelaporan() {
   async function copy(text: string, key: string) {
     try {
       await navigator.clipboard.writeText(text);
+      setCopyError(false);
       setCopied(key);
       setTimeout(() => setCopied(null), 2000);
     } catch {
       setCopied(null);
+      setCopyError(true);
     }
   }
 
   if (result) {
     return (
-      <>
-        <SiteHeader />
-        <main className="min-h-screen bg-[#F1F1F1] px-6 py-10">
+      <div className="min-h-screen bg-[#F1F1F1] px-6 py-10">
         <section className="mx-auto max-w-5xl rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center shadow-sm sm:px-10">
           <div className="mx-auto w-fit rounded border border-green-300 bg-green-50 px-4 py-2 text-sm font-semibold text-green-800">
             Laporan Berhasil Dibuat!
           </div>
-          <h1 className="mt-6 text-2xl font-bold">
+          <h1 ref={resultHeading} tabIndex={-1} className="mt-6 text-2xl font-bold">
             Simpan Nomor Laporan Anda
           </h1>
           <p className="mt-1 text-sm">
             Gunakan kode tracking untuk memantau status laporan.
           </p>
-          <div className="mx-auto mt-6 max-w-xl space-y-3 rounded-lg border-2 border-[#1960A3] p-6 text-left">
+          <div className="mx-auto mt-6 max-w-xl space-y-3 rounded-lg border-2 border-[#1960A3] p-4 text-left sm:p-6">
             <div className="flex items-center justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-semibold text-gray-500">Nomor Laporan</p>
                 <p className="text-lg font-bold">{result.reportNumber}</p>
               </div>
               <button
                 type="button"
                 onClick={() => copy(result.reportNumber, "number")}
-                className="rounded-md bg-[#F1F4F6] px-3 py-1.5 text-xs font-bold text-[#0F365F] hover:brightness-95"
+                className="tap shrink-0 rounded-md bg-[#F1F4F6] px-3 py-1.5 text-xs font-bold text-[#0F365F] hover:brightness-95"
               >
                 {copied === "number" ? "Tersalin!" : "Salin"}
               </button>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-semibold text-gray-500">Kode Tracking</p>
-                <p className="text-lg font-bold">{result.trackingCode}</p>
+                <p className="break-all text-lg font-bold">{result.trackingCode}</p>
               </div>
               <button
                 type="button"
                 onClick={() => copy(result.trackingCode, "tracking")}
-                className="rounded-md bg-[#F1F4F6] px-3 py-1.5 text-xs font-bold text-[#0F365F] hover:brightness-95"
+                className="tap shrink-0 rounded-md bg-[#F1F4F6] px-3 py-1.5 text-xs font-bold text-[#0F365F] hover:brightness-95"
               >
                 {copied === "tracking" ? "Tersalin!" : "Salin"}
               </button>
             </div>
           </div>
+          {copyError && <p role="alert" className="mt-4 text-sm text-red-700">Browser tidak mengizinkan salin otomatis. Blok teks kodenya, lalu salin manual.</p>}
           {submitting && <p className="mt-4" role="status">Mengunggah bukti, tunggu sampai selesai...</p>}
           {uploadMessage && <p role="status" className="mx-auto mt-4 max-w-xl text-sm">{uploadMessage}</p>}
           {files.length > 0 && !submitting && <button type="button" onClick={async () => {
             setSubmitting(true); try { await uploadFiles(result, files); } finally { setSubmitting(false); }
-          }} className="mt-4 rounded bg-blue-100 px-4 py-2 text-blue-800">Coba unggah bukti lagi</button>}
-          <Link href="/tracking" className="mt-5 block text-blue-700 underline">Lacak laporan dengan kode tracking</Link>
+          }} className="tap mt-4 rounded bg-blue-100 px-4 py-2 text-blue-800 hover:bg-blue-200">Coba unggah bukti lagi</button>}
+          <Link href="/tracking" className="tap mx-auto mt-5 flex w-fit items-center justify-center py-2 text-blue-700 underline hover:no-underline">Lacak laporan dengan kode tracking</Link>
           <button
             type="button"
             disabled={submitting}
@@ -159,24 +168,21 @@ export default function Pelaporan() {
               setForm(initialForm);
               setResult(null);
             }}
-            className="mt-6 rounded-md bg-[#1960A3] px-6 py-2 text-sm font-bold text-white shadow transition hover:brightness-110"
+            className="tap mt-6 rounded-md bg-[#1960A3] px-6 py-2 text-sm font-bold text-white shadow transition hover:brightness-110 disabled:opacity-60"
           >
             Buat Laporan Lain
           </button>
         </section>
-      </main>
-      </>
+      </div>
     );
   }
 
   const inputClass =
-    "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 transition-colors placeholder:text-slate-400 hover:border-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20";
+    "tap w-full rounded-lg border border-control bg-white px-3 py-2.5 text-base text-slate-900 transition-colors placeholder:text-slate-500 hover:border-slate-600 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand md:text-sm";
   const labelClass = "mb-1.5 block text-left text-sm font-bold text-navy";
 
   return (
-    <>
-      <SiteHeader />
-      <main className="min-h-screen bg-[#F1F1F1] px-6 py-10">
+    <div className="min-h-screen bg-[#F1F1F1] px-6 py-10">
       <section className="mx-auto max-w-5xl rounded-2xl border border-slate-200 bg-white px-6 py-10 shadow-sm sm:px-10">
         <h1 className="text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
           Sampaikan Laporan Anda
@@ -273,11 +279,11 @@ export default function Pelaporan() {
             ariaLabelledBy="f-category-label"
             value={form.categoryId}
             onChange={(id) => set("categoryId", id)}
-            placeholder={categoriesError ?? "Pilih kategori"}
-            options={categories.map((c) => ({ value: c.id, label: c.name }))}
+            placeholder={categoriesError ? "Kategori tidak tersedia" : categories ? "Pilih kategori" : "Memuat kategori..."}
+            options={(categories ?? []).map((c) => ({ value: c.id, label: c.name }))}
           />
           {categoriesError && (
-            <p className="mt-1 text-left text-xs font-semibold text-red-600">
+            <p role="alert" className="mt-1 text-left text-xs font-semibold text-red-700">
               {categoriesError}
             </p>
           )}
@@ -326,7 +332,7 @@ export default function Pelaporan() {
                 if (fileInputRef.current) fileInputRef.current.value = "";
                 fileInputRef.current?.click();
               }}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-[#1960A3] px-4 py-2 text-sm font-bold text-white shadow transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1960A3] focus-visible:ring-offset-2"
+              className="tap inline-flex items-center gap-2 rounded-md bg-[#1960A3] px-4 py-2 text-sm font-bold text-white shadow transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1960A3] focus-visible:ring-offset-2"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -354,9 +360,8 @@ export default function Pelaporan() {
             id="evidence"
             type="file"
             multiple
-            tabIndex={-1}
             accept="image/png,image/jpeg,application/pdf"
-            className="sr-only"
+            className="hidden"
             onChange={event => {
               const selected = Array.from(event.target.files || []);
               if (selected.length > MAX_ATTACHMENTS || selected.some(file => file.size > MAX_FILE_SIZE)) {
@@ -369,7 +374,7 @@ export default function Pelaporan() {
             <ul className="mt-3 space-y-1 text-sm">
               {files.map((file, index) => (
                 <li key={`${file.name}-${file.size}-${index}`} className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-white px-3 py-1.5">
-                  <span className="truncate">{file.name}</span>
+                  <span className="min-w-0 break-all text-left">{file.name}</span>
                   <span className="text-xs text-slate-500">{(file.size / 1024).toFixed(0)} KB</span>
                 </li>
               ))}
@@ -379,7 +384,7 @@ export default function Pelaporan() {
         <p className="text-left text-xs text-slate-600">Nama, kontak, lokasi lengkap, dan bukti tersimpan untuk petugas. Laporan baru tidak langsung tampil publik. Admin hanya mempublikasikan judul dan ringkasan yang telah diperiksa tanpa identitas warga.</p>
 
         {submitError && (
-          <p className="rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-left text-sm font-semibold text-red-700">
+          <p role="alert" className="rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-left text-sm font-semibold text-red-700">
             {submitError}
           </p>
         )}
@@ -387,14 +392,12 @@ export default function Pelaporan() {
         <button
           type="submit"
           disabled={submitting}
-          className="mt-6 w-full rounded-lg bg-brand px-8 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:opacity-60">
+          className="tap mt-6 w-full rounded-lg bg-brand px-8 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:opacity-60">
             {submitting ? "Mengirim laporan..." : "Kirim Laporan"}
         </button>
         </form>
 
       </section>
-
-    </main>
-    </>
+    </div>
   );
 }

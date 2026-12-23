@@ -41,6 +41,6 @@ export function jsonOptions(method: string, value?: unknown): RequestInit {
 }
 
 export { statusLabels } from "./constants";
-export const inputStyle = "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal text-slate-900 transition-colors placeholder:text-slate-400 hover:border-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20";
-export const buttonStyle = "inline-flex items-center justify-center rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:opacity-50 disabled:hover:bg-brand";
+export const inputStyle = "tap mt-1.5 w-full rounded-lg border border-control bg-white px-3 py-2.5 text-base font-normal text-slate-900 transition-colors placeholder:text-slate-500 hover:border-slate-600 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand md:text-sm";
+export const buttonStyle = "tap inline-flex items-center justify-center rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:opacity-50 disabled:hover:bg-brand";
 export function dateWib(value: string) { return new Date(value).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }); }
